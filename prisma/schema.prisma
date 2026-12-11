@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  createdAt DateTime   @default(now())
+  orders    Order[]
+  expenses  Expense[]
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  date        DateTime
+  clientName  String
+  profileId   Int
+  orderId     String      @unique
+  orderValue  Float
+  status      String // ACTIVE | COMPLETED | CLEARED | CANCELLED
+  isDemo      Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  profile     Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model Expense {
+  id          Int      @id @default(autoincrement())
+  date        DateTime
+  category    String // Device Cost | Salary | Software | Ads | Other
+  description String
+  amount      Float
+  profileId   Int
+  isDemo      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model Withdrawal {
+  id        Int      @id @default(autoincrement())
+  date      DateTime
+  amount    Float
+  method    String
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
